@@ -1,0 +1,6 @@
+[
+  { "name": "1-kickoff-wide.jpg", "query": "?shot=kickoff&seed=7" },
+  { "name": "2-attack-cam.jpg", "query": "?shot=attack&seed=7" },
+  { "name": "3-defend-cam.jpg", "query": "?shot=defend&seed=7" },
+  { "name": "4-fulltime.jpg", "query": "?shot=fulltime&seed=1" }
+]

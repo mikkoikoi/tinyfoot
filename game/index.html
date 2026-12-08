@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Tinyfoot Cup · chibi 5-a-side football</title>
+  <link rel="stylesheet" href="style.css" />
+  <script type="importmap">{ "imports": { "three": "./vendor/three.module.min.js" } }</script>
+</head>
+<body>
+  <canvas id="view"></canvas>
+
+  <div id="hud">
+    <div id="scoreboard">
+      <div class="sb-row">
+        <div id="sb-home" class="sb-team"><i></i><span id="sb-home-name">PUF</span></div>
+        <div class="sb-score"><span id="sb-home-score">0</span><em>-</em><span id="sb-away-score">0</span></div>
+        <div id="sb-away" class="sb-team away"><span id="sb-away-name">OTT</span><i></i></div>
+        <div class="sb-clock"><span id="sb-clock">0'</span><small id="sb-half">1ST HALF</small></div>
+      </div>
+      <div class="poss"><span id="poss-home-label">50%</span><div class="poss-bar"><b id="poss-home"></b><b id="poss-away"></b></div><span id="poss-away-label">50%</span></div>
+    </div>
+
+    <div id="cam-tag" class="cam">
+      <div id="cam-mode">WIDE · KICK-OFF</div>
+      <div class="cam-strip"><i class="goal l"></i><i class="goal r"></i><b id="cam-frame"></b></div>
+    </div>
+
+    <div id="stats">
+      <div class="st-head">MATCH STATS</div>
+      <div id="st-shots"></div>
+      <div id="st-passes"></div>
+      <div id="st-tackles"></div>
+    </div>
+
+    <div id="player-card">
+      <div id="pc-num" class="pc-num">9</div>
+      <div class="pc-main">
+        <div class="pc-top"><b id="pc-name">MOMO</b><span id="pc-role">Striker</span><span id="pc-sprint" class="tag">SPRINT</span></div>
+        <div class="pc-bar"><div id="pc-stamina-fill" class="fill"></div><span>STAMINA <em id="pc-stamina-val">100</em></span></div>
+        <div class="pc-sub"><span id="pc-team"></span><span id="pc-opp"></span></div>
+      </div>
+    </div>
+
+    <div id="meter"><div id="meter-label">SHOT</div><div class="meter-bar"><div id="meter-fill"></div></div></div>
+
+    <div id="feed"></div>
+
+    <div id="controls">
+      <b>WASD</b> run · <b>Shift</b> sprint · <b>Q</b> switch<br />
+      <b>J / L-click</b> pass · tackle (hold: press)<br />
+      <b>K / R-click</b> shoot (hold: power) · slide<br />
+      <b>L / Space</b> through ball · call double press<br />
+      <b>Mouse</b> aims · <b>M</b> mute · <b>P</b> pause<br />
+      <b>Pad</b> <b>A</b> pass/press · <b>B</b> lob/slide · <b>X</b> shoot/call press · <b>Y</b> through/keeper out · <b>RB</b> sprint · <b>LB</b> switch
+    </div>
+    <div id="setpiece"></div>
+
+    <div id="banner" class="banner"><div id="banner-text"></div><div id="banner-sub"></div></div>
+  </div>
+
+  <div id="title" class="panel">
+    <div class="title-card">
+      <div class="logo"><span>TINY</span><span>FOOT</span><small>CUP</small></div>
+      <div class="tagline">Chibi five-a-side football · first to the final whistle</div>
+      <div class="vs"><div id="title-home" class="team-list"></div><div class="vs-mark">VS</div><div id="title-away" class="team-list"></div></div>
+      <div class="how">
+        <p><b>Shape a move, don't chase the ball.</b> Sprinting and pressing burn stamina (the bar over every head); tired legs are slower, shoot weaker and stop pressing. Pass to stretch a tired press, then strike.</p>
+        <p><b>WASD</b> run · <b>Shift</b> sprint · <b>J/L-click</b> pass (hold = firmer) · <b>K/R-click</b> shoot (hold = harder and higher) · <b>L/Space</b> lofted through ball · without the ball: <b>J</b> tackle (hold = press), <b>K</b> slide, <b>Space</b> call a double press · <b>U</b> lofted pass · <b>I</b> keeper out · <b>Q</b> switch · the <b>mouse</b> aims.</p>
+        <p><b>Xbox controller</b> works too: left stick run · right stick aim · with the ball <b>A</b> low pass, <b>B</b> lofted pass, <b>X</b> shoot, <b>Y</b> through ball · without it <b>A</b> press and tackle, <b>B</b> sliding tackle, <b>X</b> call a teammate to press, <b>Y</b> send the keeper out · <b>RB</b> sprint · <b>LB</b> switch. At your throw-ins, corners and goal kicks the ball is dead until you aim and play it: nobody can steal it.</p>
+      </div>
+      <button id="start-btn">KICK OFF ▶ <small>(Enter / A)</small></button>
+      <div class="len">Two halves of 2½ minutes · you play the <b style="color:#ff7a2c">Tangerine Puffins</b>, attacking right</div>
+    </div>
+  </div>
+
+  <div id="fulltime" class="panel">
+    <div class="ft-card">
+      <div class="ft-title">FULL TIME</div>
+      <div id="ft-body"></div>
+      <button id="again-btn">PLAY AGAIN <small>(Enter / A)</small></button>
+    </div>
+  </div>
+
+  <div id="paused" class="panel"><div class="ft-card"><div class="ft-title">PAUSED</div><p>Press P to play on</p></div></div>
+
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>

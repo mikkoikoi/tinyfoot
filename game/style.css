@@ -1,0 +1,120 @@
+/* Tinyfoot Cup: broadcast overlay and panels. Rounded, chunky, sticker-like. */
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: #0f1630; font-family: "Trebuchet MS", "Segoe UI", system-ui, sans-serif; color: #fff; user-select: none; }
+#view { position: fixed; inset: 0; width: 100%; height: 100%; display: block; cursor: crosshair; }
+#hud { position: fixed; inset: 0; pointer-events: none; }
+
+/* Scoreboard */
+#scoreboard { position: absolute; top: 14px; left: 50%; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.sb-row { display: flex; align-items: stretch; filter: drop-shadow(0 4px 0 rgba(10, 14, 40, 0.35)); }
+.sb-team { display: flex; align-items: center; gap: 8px; background: #fff; color: #1b2147; font-weight: 900; font-size: 22px; padding: 6px 12px; border-radius: 14px 0 0 14px; letter-spacing: 1px; }
+.sb-team.away { border-radius: 0; }
+.sb-team i { width: 16px; height: 26px; border-radius: 6px; background: var(--team); box-shadow: inset 0 -4px 0 rgba(0, 0, 0, 0.2); }
+.sb-score { display: flex; align-items: center; gap: 8px; background: #1b2147; font-weight: 900; font-size: 30px; padding: 2px 16px; }
+.sb-score em { font-style: normal; opacity: 0.6; }
+.sb-clock { display: flex; flex-direction: column; align-items: center; justify-content: center; background: #ffd23f; color: #3b1d0c; padding: 2px 12px; border-radius: 0 14px 14px 0; min-width: 78px; }
+.sb-clock span { font-weight: 900; font-size: 24px; line-height: 1; }
+.sb-clock small { font-weight: 800; font-size: 10px; letter-spacing: 1px; }
+.poss { display: flex; align-items: center; gap: 6px; font-weight: 800; font-size: 12px; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6); }
+.poss-bar { display: flex; width: 190px; height: 9px; border-radius: 6px; overflow: hidden; background: #1b2147; border: 2px solid #fff; }
+.poss-bar b { display: block; height: 100%; transition: width 0.4s; }
+
+/* Camera state */
+.cam { position: absolute; top: 16px; left: 16px; background: rgba(15, 22, 48, 0.78); border-radius: 12px; padding: 7px 10px 9px; border: 2px solid rgba(255, 255, 255, 0.25); }
+#cam-mode { font-weight: 900; font-size: 13px; letter-spacing: 1px; margin-bottom: 5px; }
+.cam.attack #cam-mode { color: #ffb02e; }
+.cam.defend #cam-mode { color: #7dc3ff; }
+.cam-strip { position: relative; width: 150px; height: 22px; background: #4caf50; border-radius: 4px; border: 2px solid #fff; overflow: hidden; }
+.cam-strip::after { content: ""; position: absolute; left: 50%; top: 0; bottom: 0; border-left: 2px solid rgba(255, 255, 255, 0.8); }
+.cam-strip .goal { position: absolute; top: 6px; width: 4px; height: 8px; background: #fff; }
+.cam-strip .goal.l { left: 0; } .cam-strip .goal.r { right: 0; }
+#cam-frame { position: absolute; top: -2px; bottom: -2px; width: 62%; transform: translateX(-50%); border: 3px solid #ffe14a; border-radius: 4px; transition: left 0.15s; }
+
+/* Stats */
+#stats { position: absolute; top: 16px; right: 16px; background: rgba(15, 22, 48, 0.78); border-radius: 12px; padding: 7px 12px; font-size: 12.5px; font-weight: 800; text-align: center; border: 2px solid rgba(255, 255, 255, 0.25); line-height: 1.45; }
+.st-head { font-size: 10px; letter-spacing: 2px; opacity: 0.7; }
+
+/* Player card */
+#player-card { position: absolute; left: 16px; bottom: 16px; display: flex; gap: 10px; align-items: center; background: rgba(15, 22, 48, 0.85); border-radius: 16px; padding: 8px 12px 8px 8px; border: 2px solid rgba(255, 255, 255, 0.25); }
+.pc-num { width: 46px; height: 46px; border-radius: 12px; background: #ff7a2c; display: grid; place-items: center; font-weight: 900; font-size: 26px; box-shadow: inset 0 -5px 0 rgba(0, 0, 0, 0.18); }
+.pc-top { display: flex; gap: 8px; align-items: baseline; font-size: 13px; }
+.pc-top b { font-size: 17px; }
+.pc-top span { opacity: 0.8; }
+.tag { font-size: 10px; font-weight: 900; padding: 1px 6px; border-radius: 6px; background: rgba(255, 255, 255, 0.15); opacity: 0.45 !important; }
+.tag.on { background: #ffb02e; color: #3b1d0c; opacity: 1 !important; }
+.pc-bar { position: relative; width: 220px; height: 16px; margin: 5px 0 3px; background: #1b2147; border-radius: 8px; overflow: hidden; border: 2px solid #fff; }
+.pc-bar .fill { height: 100%; background: linear-gradient(90deg, #3ee86a, #b8f03a); transition: width 0.15s; }
+.pc-bar .fill.mid { background: linear-gradient(90deg, #ffd23f, #ffe96b); }
+.pc-bar .fill.low { background: linear-gradient(90deg, #ff3a5c, #ff7a6b); }
+.pc-bar span { position: absolute; inset: 0; font-size: 10px; font-weight: 900; letter-spacing: 1px; display: flex; align-items: center; padding-left: 8px; color: #13183a; }
+.pc-sub { display: flex; gap: 12px; font-size: 11px; font-weight: 700; opacity: 0.85; }
+
+/* Power meter */
+#meter { position: absolute; left: 50%; bottom: 26px; transform: translateX(-50%); opacity: 0; transition: opacity 0.1s; text-align: center; }
+#meter.show { opacity: 1; }
+#meter-label { font-weight: 900; font-size: 13px; letter-spacing: 1px; text-shadow: 0 2px 3px rgba(0, 0, 0, 0.6); }
+.meter-bar { width: 260px; height: 16px; border-radius: 9px; background: #1b2147; border: 3px solid #fff; overflow: hidden; }
+#meter-fill { height: 100%; background: linear-gradient(90deg, #ffe14a, #ffb02e 60%, #ff3a5c); }
+
+/* Feed */
+#feed { position: absolute; right: 16px; bottom: 132px; display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+.feed-item { background: rgba(15, 22, 48, 0.82); border-left: 6px solid var(--c); padding: 3px 10px; border-radius: 8px; font-size: 13px; font-weight: 800; }
+
+#controls { position: absolute; right: 16px; bottom: 16px; background: rgba(15, 22, 48, 0.7); border-radius: 12px; padding: 6px 10px; font-size: 11px; line-height: 1.5; border: 2px solid rgba(255, 255, 255, 0.2); }
+#controls b { color: #ffe14a; }
+
+/* Banner */
+.banner { position: absolute; left: 50%; top: 21%; transform: translate(-50%, -50%) scale(0.6); opacity: 0; transition: transform 0.25s cubic-bezier(0.3, 1.6, 0.5, 1), opacity 0.2s; text-align: center; }
+.banner.show { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+#banner-text { font-weight: 900; font-size: 54px; letter-spacing: 3px; color: #fff; -webkit-text-stroke: 3px #1b2147; text-shadow: 0 6px 0 #1b2147; }
+.banner.goal #banner-text { font-size: 84px; color: #ffe14a; animation: wob 0.5s infinite alternate; }
+#banner-sub { display: inline-block; margin-top: 8px; background: #1b2147; padding: 4px 14px; border-radius: 10px; font-weight: 800; font-size: 16px; }
+@keyframes wob { from { transform: rotate(-3deg) scale(1); } to { transform: rotate(3deg) scale(1.07); } }
+
+/* Panels */
+.panel { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; background: radial-gradient(ellipse at center, rgba(15, 22, 48, 0.25), rgba(15, 22, 48, 0.7)); }
+.panel.show { display: flex; }
+.title-card, .ft-card { background: #fff8ea; color: #1b2147; border-radius: 28px; padding: 22px 30px; width: min(760px, 92vw); text-align: center; box-shadow: 0 12px 0 #1b2147, 0 20px 60px rgba(0, 0, 0, 0.4); border: 4px solid #1b2147; }
+.logo { font-weight: 900; font-size: 62px; line-height: 0.95; letter-spacing: 2px; }
+.logo span:first-child { color: #ff7a2c; } .logo span:nth-child(2) { color: #2f66ff; }
+.logo small { display: inline-block; margin-left: 8px; font-size: 26px; background: #ffd23f; padding: 2px 10px; border-radius: 10px; transform: rotate(-6deg); vertical-align: middle; }
+.tagline { font-weight: 800; opacity: 0.7; margin: 4px 0 12px; }
+.vs { display: flex; justify-content: center; align-items: flex-start; gap: 18px; }
+.vs-mark { font-weight: 900; font-size: 30px; align-self: center; }
+.team-list h3 { margin: 0 0 6px; padding: 4px 12px; border-radius: 10px; background: var(--c); color: #fff; font-size: 17px; }
+.team-list ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px; justify-content: center; max-width: 260px; }
+.team-list li { font-weight: 800; font-size: 13px; background: #fff; border: 2px solid #1b2147; border-radius: 8px; padding: 1px 7px 1px 2px; }
+.team-list li b { display: inline-block; min-width: 20px; color: #fff; border-radius: 5px; margin-right: 4px; text-align: center; }
+.how { text-align: left; font-size: 13px; line-height: 1.45; margin: 12px 0; }
+.how p { margin: 6px 0; }
+button { pointer-events: auto; font: inherit; font-weight: 900; font-size: 22px; background: #ff7a2c; color: #fff; border: 4px solid #1b2147; border-radius: 16px; padding: 8px 26px; cursor: pointer; box-shadow: 0 6px 0 #1b2147; }
+button:hover { transform: translateY(-2px); }
+button small { font-size: 12px; opacity: 0.8; }
+.len { margin-top: 10px; font-size: 12px; font-weight: 700; opacity: 0.75; }
+.ft-title { font-weight: 900; font-size: 40px; letter-spacing: 3px; }
+.ft-score { display: flex; justify-content: center; align-items: center; gap: 18px; font-size: 54px; font-weight: 900; }
+.ft-score span { background: var(--c); color: #fff; border-radius: 14px; padding: 0 14px; font-size: 32px; }
+.ft-win { font-weight: 900; font-size: 22px; color: #ff7a2c; }
+.ft-goals { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
+.ft-goals li { border-left: 6px solid var(--c); background: #fff; padding: 2px 8px; border-radius: 6px; font-weight: 800; }
+.ft-stats { margin: 8px auto 14px; border-collapse: collapse; font-weight: 800; }
+.ft-stats td, .ft-stats th { padding: 3px 14px; }
+.ft-stats th { font-size: 12px; opacity: 0.65; }
+body.shot #controls { display: none; }
+
+/* Full time: the result card sits at the right, so the celebration stays in view. */
+#fulltime { justify-content: flex-end; padding-right: 3vw; background: linear-gradient(90deg, rgba(15, 22, 48, 0) 35%, rgba(15, 22, 48, 0.55)); }
+#fulltime .ft-card { width: min(440px, 44vw); padding: 14px 20px; }
+#fulltime .ft-title { font-size: 30px; }
+#fulltime .ft-score { font-size: 46px; }
+#fulltime .ft-goals li { font-size: 13px; }
+#fulltime .ft-stats { font-size: 14px; }
+#fulltime button { font-size: 18px; }
+/* A soft broadcast vignette. */
+#hud::before { content: ""; position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 55%, rgba(0, 0, 0, 0) 60%, rgba(10, 14, 40, 0.28)); }
+.banner.nosub #banner-sub { display: none; }
+body.shot-kickoff #controls { display: block; }
+
+/* What to press at the human side's own throw-in, corner or goal kick */
+#setpiece { position: absolute; left: 50%; bottom: 64px; transform: translateX(-50%); padding: 7px 16px; border-radius: 12px; background: rgba(15, 22, 48, 0.82); border: 2px solid #ffe14a; font-weight: 800; font-size: 14px; letter-spacing: 0.5px; white-space: nowrap; opacity: 0; transition: opacity 0.2s; pointer-events: none; }
+#setpiece.show { opacity: 1; }
